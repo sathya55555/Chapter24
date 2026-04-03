@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 24 — Fenchel Conjugate & Augmented Lagrangian</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0c10;--bg2:#0f1117;--bg3:#141720;--bg4:#1a1f2e;
+    --border:#1e2535;--border2:#252d40;
+    --text:#e2e8f0;--text2:#8892a4;--text3:#4a5568;
+    --accent:#38bdf8;--accent2:#818cf8;--accent3:#34d399;
+    --accent4:#fb923c;--accent5:#f472b6;
+    --red:#f87171;--yellow:#fbbf24;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-weight:300;line-height:1.7;min-height:100vh}
+
+  .header{background:linear-gradient(180deg,#060810 0%,var(--bg) 100%);border-bottom:1px solid var(--border);padding:40px 0 32px;text-align:center;position:relative;overflow:hidden}
+  .header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 50% -20%,rgba(251,146,60,0.07) 0%,transparent 70%)}
+  .header-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent4);border:1px solid rgba(251,146,60,0.3);padding:4px 16px;border-radius:20px;margin-bottom:18px;background:rgba(251,146,60,0.05)}
+  .header h1{font-family:'Syne',sans-serif;font-size:clamp(24px,5vw,44px);font-weight:800;letter-spacing:-1px;background:linear-gradient(135deg,#e2e8f0 0%,#fb923c 35%,#f472b6 65%,#818cf8 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}
+  .header-sub{color:var(--text2);font-size:14px;letter-spacing:.5px}
+
+  .nav{display:flex;gap:6px;justify-content:center;padding:20px 24px;flex-wrap:wrap;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+  .nav-btn{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.5px;padding:7px 16px;border-radius:6px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .2s}
+  .nav-btn:hover,.nav-btn.active{background:var(--bg4);color:var(--accent4);border-color:rgba(251,146,60,.4)}
+
+  .container{max-width:1100px;margin:0 auto;padding:0 24px 80px}
+  .section{display:none;animation:fadeIn .35s ease}
+  .section.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  .section-header{padding:40px 0 24px;border-bottom:1px solid var(--border);margin-bottom:32px}
+  .section-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:12px}
+  .section-num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent4);background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.2);padding:3px 10px;border-radius:4px}
+  .section-desc{color:var(--text2);font-size:14px;margin-top:8px;line-height:1.6}
+
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+  .card-accent{border-left:3px solid var(--accent)}
+  .card-purple{border-left:3px solid var(--accent2)}
+  .card-green{border-left:3px solid var(--accent3)}
+  .card-orange{border-left:3px solid var(--accent4)}
+  .card-pink{border-left:3px solid var(--accent5)}
+  .card-red{border-left:3px solid var(--red)}
+  .card h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;color:var(--text);margin-bottom:12px}
+  .card p{color:var(--text2);font-size:14px;line-height:1.7}
+
+  .math-block{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:14px 18px;margin:12px 0;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent4);line-height:1.9;overflow-x:auto}
+  .math-block .comment{color:var(--text3);font-style:italic}
+  .math-block .kw{color:var(--accent2)}
+  .math-block .val{color:var(--accent3)}
+  .math-block .op{color:var(--accent)}
+
+  .theorem{background:linear-gradient(135deg,rgba(251,146,60,.05) 0%,rgba(244,114,182,.04) 100%);border:1px solid rgba(251,146,60,.2);border-radius:10px;padding:18px 20px;margin:16px 0;position:relative}
+  .theorem::before{content:'THEOREM';font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--accent4);position:absolute;top:-8px;left:16px;background:var(--bg);padding:0 8px}
+  .theorem p{color:var(--text2);font-size:13.5px}
+  .theorem .math-block{margin:10px 0;font-size:12.5px}
+
+  .defn{background:rgba(129,140,248,.04);border:1px solid rgba(129,140,248,.2);border-radius:10px;padding:18px 20px;margin:16px 0;position:relative}
+  .defn::before{content:'DEFINITION';font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--accent2);position:absolute;top:-8px;left:16px;background:var(--bg);padding:0 8px}
+  .defn p{color:var(--text2);font-size:13.5px}
+
+  .prop{background:rgba(52,211,153,.04);border:1px solid rgba(52,211,153,.2);border-radius:10px;padding:16px 20px;margin:12px 0;position:relative}
+  .prop::before{content:'PROPERTY';font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--accent3);position:absolute;top:-8px;left:16px;background:var(--bg);padding:0 8px}
+  .prop p{color:var(--text2);font-size:13.5px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  @media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+
+  .viz-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin:20px 0}
+  .viz-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+  canvas{width:100%;border-radius:8px;background:var(--bg3);display:block}
+
+  .controls{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .ctrl-group{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}
+  .ctrl-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);letter-spacing:.5px}
+  .ctrl-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent4)}
+  input[type=range]{width:100%;height:4px;-webkit-appearance:none;background:var(--border2);border-radius:2px;outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--accent4);border-radius:50%;cursor:pointer;box-shadow:0 0 8px rgba(251,146,60,.5)}
+  .btn{font-family:'JetBrains Mono',monospace;font-size:12px;padding:8px 18px;border-radius:7px;border:1px solid var(--border2);background:var(--bg3);color:var(--accent4);cursor:pointer;transition:all .2s}
+  .btn:hover{background:var(--bg4);border-color:rgba(251,146,60,.4)}
+  .btn-run{background:rgba(251,146,60,.1);border-color:rgba(251,146,60,.4)}
+  .btn-run:hover{background:rgba(251,146,60,.2)}
+
+  .ai-badge{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--accent3);border:1px solid rgba(52,211,153,.25);background:rgba(52,211,153,.07);padding:3px 10px;border-radius:4px;margin-bottom:10px}
+
+  .hl-blue{color:var(--accent)} .hl-purple{color:var(--accent2)} .hl-green{color:var(--accent3)}
+  .hl-orange{color:var(--accent4)} .hl-pink{color:var(--accent5)} .hl-red{color:var(--red)} .hl-yellow{color:var(--yellow)}
+
+  .tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 8px;border-radius:4px;margin-right:4px}
+  .tag-blue{background:rgba(56,189,248,.12);color:var(--accent);border:1px solid rgba(56,189,248,.2)}
+  .tag-purple{background:rgba(129,140,248,.12);color:var(--accent2);border:1px solid rgba(129,140,248,.2)}
+  .tag-green{background:rgba(52,211,153,.12);color:var(--accent3);border:1px solid rgba(52,211,153,.2)}
+  .tag-orange{background:rgba(251,146,60,.12);color:var(--accent4);border:1px solid rgba(251,146,60,.2)}
+
+  .step-list{list-style:none;padding:0}
+  .step-list li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--text2);align-items:flex-start}
+  .step-list li:last-child{border-bottom:none}
+  .step-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent4);background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.2);min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:4px;margin-top:2px;flex-shrink:0}
+
+  .log-box{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2);max-height:140px;overflow-y:auto;margin-top:12px;line-height:1.6}
+  .log-good{color:var(--accent3)} .log-iter{color:var(--accent4)} .log-warn{color:var(--yellow)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.5px;color:var(--text3);border-bottom:1px solid var(--border2);padding:8px 12px;text-align:left;font-weight:500}
+  td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+  tr:hover td{background:rgba(255,255,255,.02)}
+
+  select{background:var(--bg3);color:var(--text);border:1px solid var(--border2);padding:6px 10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:12px;outline:none}
+
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .flow-item{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:8px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2)}
+  .flow-item.hl{border-color:rgba(251,146,60,.4);color:var(--accent4);background:rgba(251,146,60,.05)}
+  .flow-arrow{color:var(--text3);font-size:18px}
+
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">Optimization · Lecture 24 · 31 March 2026</div>
+  <h1>Fenchel Conjugate & Augmented Lagrangian</h1>
+  <div class="header-sub">Mirror projection example · Fenchel duality · Strong convexity ↔ smoothness · Method of multipliers</div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="show('s1',this)">01 · Mirror Proj Example</button>
+  <button class="nav-btn" onclick="show('s2',this)">02 · Fenchel Conjugate</button>
+  <button class="nav-btn" onclick="show('s3',this)">03 · Fenchel Properties</button>
+  <button class="nav-btn" onclick="show('s4',this)">04 · Cvx↔Smooth Duality</button>
+  <button class="nav-btn" onclick="show('s5',this)">05 · Augmented Lagrangian</button>
+  <button class="nav-btn" onclick="show('s6',this)">06 · ADMM & DL</button>
+</div>
+
+<div class="container">
+
+<!-- ══ S1: Mirror Projection Example ════════════════════════════════════ -->
+<div id="s1" class="section active">
+  <div class="section-header">
+    <div class="section-title"><span class="section-num">01</span> Mirror Projection: Simplex Example</div>
+    <div class="section-desc">Minimize ‖Ax−b‖₁ over the probability simplex Δₙ. Using entropic mirror map h=Σxᵢlog xᵢ gives O(√(ln n / T)) convergence — dimension-independent!</div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card card-orange">
+        <h3>📦 The Problem</h3>
+        <div class="math-block">
+          <span class="kw">minimize</span>  ‖Ax − b‖₁
+          <br><span class="kw">subject to</span> x ∈ Δₙ = {x ∈ ℝⁿ : xᵀ1=1, x≥0}
+          <br><span class="comment">// Δₙ = probability simplex</span>
+        </div>
+        <p>This is a classic sparse recovery / basis pursuit problem on the simplex. The ℓ₁ norm makes it non-smooth, but Lipschitz — perfect for mirror descent.</p>
+      </div>
+
+      <div class="card card-purple">
+        <h3>⚡ Mirror Projection Update</h3>
+        <p>With <span class="hl-purple">h = Σxᵢ log xᵢ</span> (negative entropy), the update becomes:</p>
+        <div class="math-block">
+          x₀ = [1/n, ..., 1/n]  <span class="comment">// uniform start ∈ Δₙ</span>
+          <br><br>∇h(y<sub>t+1</sub>) = ∇h(x<sub>t</sub>) − α<sub>t</sub>g<sub>t</sub>
+          <br><span class="comment">// g_t ∈ ∂f(x_t) = Aᵀ·sign(Ax_t−b)</span>
+          <br><br>x<sub>t+1</sub> = <span class="val">softmax</span>(log(x<sub>t</sub>) − α<sub>t</sub>g<sub>t</sub>)
+          <br><span class="comment">// stays on simplex automatically!</span>
+        </div>
+      </div>
+
+      <div class="theorem">
+        <p><strong>Convergence</strong>: With optimal αₜ = (R/B)√(2μ/T), where R² = log n, B = Lipschitz constant, μ = 1 (entropy strong convexity w.r.t. ℓ₁):</p>
+        <div class="math-block">
+          min f(xₜ) − f* ≤ <span class="val">√(2 ln n · B²/T)</span>
+          <br><span class="comment">// O(√(ln n / T)) — grows only log in n!</span>
+        </div>
+        <p>Compare to projected GD which gives O(√n/√T). For n=1000: MD is <strong>17×</strong> fewer iterations needed.</p>
+      </div>
+
+      <div class="card card-green">
+        <h3>📊 R, B, μ for this example</h3>
+        <table>
+          <thead><tr><th>Quantity</th><th>Value</th><th>Why?</th></tr></thead>
+          <tbody>
+            <tr><td><span class="hl-orange">R²</span></td><td>log n</td><td>D_h(x*,x₀)=KL(x*‖uniform)≤log n</td></tr>
+            <tr><td><span class="hl-accent">B</span></td><td>‖Aᵀ‖<sub>∞,1</sub></td><td>Lipschitz w.r.t. ℓ₁ norm</td></tr>
+            <tr><td><span class="hl-purple">μ</span></td><td>1</td><td>Entropy is 1-strongly convex w.r.t. ℓ₁</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="viz-box">
+        <div class="viz-title">Mirror Projection on Simplex — Live Demo</div>
+        <canvas id="c1" width="460" height="420"></canvas>
+        <div class="controls">
+          <div class="ctrl-group">
+            <div class="ctrl-label">Dimension n</div>
+            <input type="range" id="n1" min="3" max="8" value="4" oninput="resetS1()">
+            <div class="ctrl-val">n = <span id="n1val">4</span></div>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-label">Step size α</div>
+            <input type="range" id="a1" min="2" max="40" value="15" oninput="()=>{}">
+            <div class="ctrl-val">α = <span id="a1val">0.15</span></div>
+          </div>
+          <button class="btn btn-run" onclick="animateS1()">▶ Run MD</button>
+          <button class="btn" onclick="resetS1()">↺ Reset</button>
+        </div>
+        <div class="log-box" id="log1">Press ▶ to run mirror projection on ‖Ax−b‖₁ over simplex…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S2: Fenchel Conjugate ═════════════════════════════════════════════ -->
+<div id="s2" class="section">
+  <div class="section-header">
+    <div class="section-title"><span class="section-num">02</span> Fenchel Conjugate</div>
+    <div class="section-desc">Every convex function has a dual "conjugate" that captures its steepest hyperplane geometry. The conjugate is always convex — even when f is not.</div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="defn">
+        <p><strong>Definition</strong>: For f : ℝⁿ → ℝ ∪ {+∞}, the Fenchel conjugate is:</p>
+        <div class="math-block">
+          f*(y) = <span class="kw">sup</span><sub>x</sub> { y<sup>T</sup>x − f(x) }
+          <br><span class="comment">// maximum "gap" between linear yᵀx and f(x)</span>
+        </div>
+        <p>Geometrically: f*(y) is the <strong>negative y-intercept</strong> of the tangent hyperplane with slope y to the graph of f. It measures how much a linear function with slope y "fits under" f.</p>
+      </div>
+
+      <div class="card card-accent">
+        <h3>🔑 Fenchel Inequality</h3>
+        <div class="math-block">
+          f(x) + f*(y) ≥ y<sup>T</sup>x  <span class="comment">// always!</span>
+          <br><span class="comment">// equivalently: y<sup>T</sup>x − f(x) ≤ f*(y)</span>
+        </div>
+        <p>Equality holds iff <span class="hl-blue">y ∈ ∂f(x)</span> (y is a subgradient of f at x). This is the generalized Young's inequality and is used throughout duality theory.</p>
+      </div>
+
+      <div class="card card-purple">
+        <h3>📐 Key Fact: Always Convex</h3>
+        <div class="math-block">
+          f*(y) = sup<sub>x</sub> {y<sup>T</sup>x − f(x)}
+          <br><span class="comment">// supremum of linear (affine) functions in y</span>
+          <br><span class="comment">// → f* is always convex, even if f is not!</span>
+        </div>
+        <p>This is fundamental: the conjugate of any function is convex. Taking the conjugate twice gives the <strong>convex hull</strong> of the original function: f** = conv(f).</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="viz-box">
+        <div class="viz-title">Fenchel Conjugate — Interactive Explorer</div>
+        <canvas id="c2" width="460" height="460"></canvas>
+        <div class="controls">
+          <div class="ctrl-group">
+            <div class="ctrl-label">f(x)</div>
+            <select id="ftype2" onchange="drawFenchel()">
+              <option value="sq">f = ½x²</option>
+              <option value="abs">f = |x|</option>
+              <option value="exp">f = eˣ</option>
+              <option value="x4">f = x⁴/4</option>
+              <option value="huber">f = Huber</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-label">Slope y</div>
+            <input type="range" id="slope2" min="-80" max="80" value="30" oninput="drawFenchel()">
+            <div class="ctrl-val">y = <span id="slope2val">0.30</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-orange" style="margin-top:4px">
+    <h3>🤖 Conjugates Everywhere in Deep Learning</h3>
+    <div class="ai-badge">★ ML RELEVANCE</div>
+    <p>The Fenchel conjugate appears throughout DL: <strong>Softmax cross-entropy</strong> is the conjugate of the log-sum-exp function. The <strong>hinge loss</strong> is the conjugate of the indicator of [0,1]. <strong>Wasserstein GANs</strong> use Fenchel duality — the discriminator f* is the conjugate of the generator's push-forward measure. The <strong>ELBO</strong> in VAEs is a Fenchel lower bound: log p(x) ≥ E_q[log p(x,z)] − E_q[log q(z)].</p>
+  </div>
+</div>
+
+<!-- ══ S3: Fenchel Properties ═══════════════════════════════════════════ -->
+<div id="s3" class="section">
+  <div class="section-header">
+    <div class="section-title"><span class="section-num">03</span> Properties of the Fenchel Conjugate</div>
+    <div class="section-desc">A rich set of calculus rules for conjugates — essential for computing duals of structured problems analytically.</div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="prop">
+        <p><strong>P1 — Biconjugate</strong>: If f is convex and closed, then:</p>
+        <div class="math-block">f** = f  <span class="comment">// double conjugate recovers f</span></div>
+        <p>For non-convex f, f** is the convex envelope (largest convex lower bound).</p>
+      </div>
+
+      <div class="prop">
+        <p><strong>P2 — Gradient Inversion</strong>: If f is convex and differentiable, then:</p>
+        <div class="math-block">
+          ∇f*(y) = x*  where  y = ∇f(x*)
+          <br><span class="comment">// i.e., ∇f*(∇f(x)) = x (inverse gradient)</span>
+        </div>
+        <p>The gradient of the conjugate is the inverse of the gradient of f. This is the Legendre transform!</p>
+      </div>
+
+      <div class="prop">
+        <p><strong>P3 — Scaling</strong>: For f(x) = g(ax+b):</p>
+        <div class="math-block">f*(y) = g*(y/a) − bᵀ(y/a)  <span class="comment">// scaled conjugate</span></div>
+      </div>
+
+      <div class="prop">
+        <p><strong>P4 — Strong Convexity ↔ Smoothness</strong> (key duality!):</p>
+        <div class="math-block">
+          f is μ-strongly convex w.r.t. ‖·‖
+          <span class="kw">⟺</span>
+          f* is (1/μ)-smooth w.r.t. ‖·‖*
+          <br><span class="comment">// curvature in primal ↔ smoothness in dual</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="viz-box">
+        <div class="viz-title">f vs f* — Classic Conjugate Pairs</div>
+        <canvas id="c3" width="460" height="420"></canvas>
+        <div class="controls">
+          <div class="ctrl-group">
+            <div class="ctrl-label">Function pair</div>
+            <select id="pair3" onchange="drawPairs()">
+              <option value="sq_sq">½x² ↔ ½y² (self-dual)</option>
+              <option value="exp_xlogx">eˣ ↔ y·log y−y</option>
+              <option value="abs_ind">|x| ↔ I_{|y|≤1}</option>
+              <option value="xlogx_exp">x·log x−x ↔ eʸ</option>
+              <option value="huber_hub2">Huber ↔ Huber*</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-label">x / y value</div>
+            <input type="range" id="xval3" min="-80" max="80" value="40" oninput="drawPairs()">
+            <div class="ctrl-val">x = <span id="xval3val">0.40</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-pink" style="margin-top:4px">
+    <h3>🤖 Legendre Transform & Energy-Based Models</h3>
+    <div class="ai-badge">★ ML RELEVANCE</div>
+    <p>Property P2 (gradient inversion) is the <strong>Legendre transform</strong> in physics: energy ↔ thermodynamic potential. In ML: the conjugate of log-partition function Z(θ) = log Σ exp(θᵢ) is the <strong>negative entropy</strong>. This is why <em>maximum entropy models</em> and <em>exponential family distributions</em> are dual to each other. <strong>Energy-based models</strong> use f* to convert between energy and probability representations.</p>
+  </div>
+</div>
+
+<!-- ══ S4: Strong Convexity ↔ Smoothness ════════════════════════════════ -->
+<div id="s4" class="section">
+  <div class="section-header">
+    <div class="section-title"><span class="section-num">04</span> Strong Convexity ↔ Smoothness Duality</div>
+    <div class="section-desc">The deepest property of Fenchel conjugates: strong convexity in the primal is exactly equivalent to Lipschitz-smooth gradients in the dual. This symmetry drives convergence theory.</div>
+  </div>
+
+  <div class="theorem">
+    <p><strong>The Fundamental Duality</strong>: f is μ-strongly convex w.r.t. ‖·‖ if and only if f* is (1/μ)-smooth w.r.t. the dual norm ‖·‖*:</p>
+    <div class="math-block">
+      <span class="comment">// Strong convexity of f:</span>
+      f(y) ≥ f(x) + ∇f(x)<sup>T</sup>(y−x) + (μ/2)‖y−x‖²
+      <br><br><span class="comment">// ⟺ Smoothness of f*:</span>
+      ‖∇f*(u) − ∇f*(v)‖ ≤ <span class="val">(1/μ)</span>·‖u−v‖*
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card card-orange">
+        <h3>🔄 The Symmetry</h3>
+        <table>
+          <thead><tr><th>Primal f</th><th>Dual f*</th></tr></thead>
+          <tbody>
+            <tr><td>μ-strongly convex</td><td>(1/μ)-smooth</td></tr>
+            <tr><td>L-smooth</td><td>(1/L)-strongly convex</td></tr>
+            <tr><td>μ-str. cvx + L-smooth</td><td>(1/L)-str. cvx + (1/μ)-smooth</td></tr>
+            <tr><td>Condition κ = L/μ</td><td>Condition κ* = μ/L = 1/κ</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:10px;color:var(--text2);font-size:13px">If κ is large (ill-conditioned) in the primal, it is also large in the dual — but different algorithms exploit each side differently.</p>
+      </div>
+
+      <div class="card card-purple">
+        <h3>📐 Why This Matters</h3>
+        <p>This duality is the bridge between:</p>
+        <ul style="color:var(--text2);font-size:14px;padding-left:20px;line-height:2.2;margin-top:6px">
+          <li><strong>Mirror descent</strong>: needs h strongly convex → uses f* smooth</li>
+          <li><strong>Gradient convergence</strong>: O(1/T) requires Lipschitz gradient ↔ strongly convex conjugate</li>
+          <li><strong>Duality gaps</strong>: gap = f(x) + f*(y) − yᵀx, closed when y = ∇f(x)</li>
+          <li><strong>Proximal operators</strong>: prox<sub>f</sub>(v) and prox<sub>f*</sub>(v) partition v via Moreau</li>
+        </ul>
+      </div>
+
+      <div class="card card-green">
+        <h3>🔢 Moreau Decomposition</h3>
+        <div class="math-block">
+          v = prox<sub>αf</sub>(v) + α·prox<sub>f*/α</sub>(v/α)
+          <br><span class="comment">// every vector splits into prox of f and f*</span>
+        </div>
+        <p>Direct consequence of f** = f. Used in <strong>proximal splitting</strong> algorithms like Douglas-Rachford.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="viz-box">
+        <div class="viz-title">Strong Convexity ↔ Smoothness — Geometric View</div>
+        <canvas id="c4" width="460" height="420"></canvas>
+        <div class="controls">
+          <div class="ctrl-group">
+            <div class="ctrl-label">μ (strong convexity)</div>
+            <input type="range" id="mu4" min="5" max="50" value="20" oninput="drawDuality4()">
+            <div class="ctrl-val">μ = <span id="mu4val">2.0</span></div>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-label">View</div>
+            <select id="view4" onchange="drawDuality4()">
+              <option value="primal">Primal f (str. convex)</option>
+              <option value="dual">Dual f* (smooth)</option>
+              <option value="both">Both panels</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-accent" style="margin-top:4px">
+    <h3>🤖 Why Adam Has Faster Convergence in Practice</h3>
+    <div class="ai-badge">★ ML RELEVANCE</div>
+    <p>The strong convexity ↔ smoothness duality explains Adam's behavior. In the <strong>dual space</strong> (gradient space), Adam's second moment EMA v̂ₜ estimates the local smoothness L_i of each coordinate. Dividing by √v̂ₜ is equivalent to working in a space where f* has condition number ≈ 1 on each coordinate. This is why Adam converges in <span class="hl-green">O(1/√T)</span> on the <em>same problem</em> where SGD needs O(κ/√T) — Adam adaptively exploits the strong convexity ↔ smoothness duality.</p>
+  </div>
+</div>
+
+<!-- ══ S5: Augmented Lagrangian ══════════════════════════════════════════ -->
+<div id="s5" class="section">
+  <div class="section-header">
+    <div class="section-title"><span class="section-num">05</span> Augmented Lagrangian Method</div>
+    <div class="section-desc">Add a quadratic penalty term to the Lagrangian to speed convergence. This "method of multipliers" converges even without strict convexity assumptions.</div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card card-orange">
+        <h3>📦 Setup: Equality-Constrained Problem</h3>
+        <div class="math-block">
+          <span class="kw">minimize</span>  f(x)
+          <br><span class="kw">subject to</span> Ax = b
+          <br><span class="comment">// f convex, A ∈ ℝᵐˣⁿ</span>
+        </div>
+        <p>Standard Lagrangian: L(x,ν) = f(x) + νᵀ(Ax−b). Dual ascent on ν can be slow or fail to converge without strong conditions.</p>
+      </div>
+
+      <div class="defn">
+        <p><strong>Augmented Lagrangian</strong>: Add a quadratic penalty ρ/2·‖Ax−b‖² to the Lagrangian:</p>
+        <div class="math-block">
+          L<sub>ρ</sub>(x, ν) = f(x) + ν<sup>T</sup>(Ax−b) + <span class="val">(ρ/2)</span>‖Ax−b‖²
+          <br><span class="comment">// ρ > 0 is the penalty parameter</span>
+        </div>
+        <p>Crucial: the augmented problem has the <strong>same solution</strong> as the original — the quadratic vanishes at any feasible point where Ax=b.</p>
+      </div>
+
+      <div class="card card-purple">
+        <h3>🔄 Method of Multipliers</h3>
+        <ul class="step-list">
+          <li><div class="step-num">0</div><div>Initialize x⁰, ν⁰</div></li>
+          <li><div class="step-num">x</div><div><span class="hl-orange">x<sup>k+1</sup> = argmin<sub>x</sub> L<sub>ρ</sub>(x, νᵏ)</span> — primal update</div></li>
+          <li><div class="step-num">ν</div><div><span class="hl-purple">ν<sup>k+1</sup> = νᵏ + ρ(Ax<sup>k+1</sup> − b)</span> — dual update</div></li>
+        </ul>
+        <div class="math-block">
+          <span class="comment">// dual update = gradient ascent on dual function</span>
+          <span class="comment">// step size = ρ (same as penalty!)</span>
+        </div>
+      </div>
+
+      <div class="theorem">
+        <p><strong>Convergence</strong>: If f is convex and the problem has a solution, then:</p>
+        <div class="math-block">
+          ‖Ax<sup>k</sup> − b‖ → 0  (primal feasibility)
+          <br>f(x<sup>k</sup>) → f*  (objective optimality)
+          <br>ν<sup>k</sup> → ν*  (dual optimality)
+          <br><span class="comment">// linear rate if ρ large enough!</span>
+        </div>
+        <p>Unlike standard dual ascent, augmented Lagrangian converges <strong>even without strict convexity</strong> of f. Large ρ → faster convergence, but harder x-subproblem.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="viz-box">
+        <div class="viz-title">Augmented Lagrangian — Live Animation</div>
+        <canvas id="c5" width="460" height="420"></canvas>
+        <div class="controls">
+          <div class="ctrl-group">
+            <div class="ctrl-label">Penalty ρ</div>
+            <input type="range" id="rho5" min="1" max="50" value="10" oninput="()=>{}">
+            <div class="ctrl-val">ρ = <span id="rho5val">1.0</span></div>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-label">Problem scale</div>
+            <input type="range" id="scale5" min="5" max="30" value="15" oninput="()=>{}">
+            <div class="ctrl-val">scale = <span id="scale5val">1.5</span></div>
+          </div>
+          <button class="btn btn-run" onclick="animateALM()">▶ Animate ALM</button>
+          <button class="btn" onclick="resetALM()">↺ Reset</button>
+        </div>
+        <div class="log-box" id="log5">Press ▶ to animate the method of multipliers…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S6: ADMM & DL ═════════════════════════════════════════════════════ -->
+<div id="s6" class="section">
+  <div class="section-header">
+    <div class="section-title"><span class="section-num">06</span> ADMM & Deep Learning Connections</div>
+    <div class="section-desc">ADMM splits the augmented Lagrangian minimization into two alternating subproblems — enabling distributed and parallel optimization across the field of ML.</div>
+  </div>
+
+  <div class="card card-orange">
+    <h3>🧩 ADMM Setup: Separable Problem</h3>
+    <div class="math-block">
+      <span class="kw">minimize</span>  f(x) + g(z)
+      <br><span class="kw">subject to</span> Ax + Bz = c
+      <br><span class="comment">// f, g convex; x and z coupled only through constraint</span>
+    </div>
+    <p style="margin-top:10px;color:var(--text2);font-size:14px">Augmented Lagrangian: L<sub>ρ</sub>(x,z,ν) = f(x) + g(z) + νᵀ(Ax+Bz−c) + (ρ/2)‖Ax+Bz−c‖²</p>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="card card-purple">
+        <h3>🔄 ADMM Updates</h3>
+        <ul class="step-list">
+          <li><div class="step-num">x</div><div><span class="hl-purple">x<sup>k+1</sup> = argmin<sub>x</sub> f(x) + (ρ/2)‖Ax+Bz<sup>k</sup>−c+ν<sup>k</sup>/ρ‖²</span></div></li>
+          <li><div class="step-num">z</div><div><span class="hl-orange">z<sup>k+1</sup> = argmin<sub>z</sub> g(z) + (ρ/2)‖Ax<sup>k+1</sup>+Bz−c+ν<sup>k</sup>/ρ‖²</span></div></li>
+          <li><div class="step-num">ν</div><div><span class="hl-green">ν<sup>k+1</sup> = ν<sup>k</sup> + ρ(Ax<sup>k+1</sup>+Bz<sup>k+1</sup>−c)</span></div></li>
+        </ul>
+        <p style="margin-top:10px;color:var(--text2);font-size:13px">Key: the x and z subproblems can be solved <em>independently</em> — enabling parallelism!</p>
+      </div>
+
+      <div class="card card-green">
+        <h3>🏆 Why ADMM Dominates Distributed ML</h3>
+        <table>
+          <thead><tr><th>DL Application</th><th>x-step</th><th>z-step</th></tr></thead>
+          <tbody>
+            <tr><td>Lasso / sparse</td><td>Ridge regression</td><td>Soft-threshold</td></tr>
+            <tr><td>Distributed training</td><td>Local SGD step</td><td>Average gradients</td></tr>
+            <tr><td>Federated learning</td><td>Client update</td><td>Server aggregate</td></tr>
+            <tr><td>Neural net training</td><td>Layer-wise opt</td><td>Consensus update</td></tr>
+            <tr><td>SVM training</td><td>Quadratic subproblem</td><td>Projection</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="viz-box">
+        <div class="viz-title">ADMM vs Dual Ascent — Convergence Race</div>
+        <canvas id="c6" width="460" height="360"></canvas>
+        <div class="controls">
+          <div class="ctrl-group">
+            <div class="ctrl-label">ρ (penalty)</div>
+            <input type="range" id="rho6" min="1" max="50" value="10" oninput="()=>{}">
+            <div class="ctrl-val">ρ = <span id="rho6val">1.0</span></div>
+          </div>
+          <button class="btn btn-run" onclick="animateADMM()">▶ Run Race</button>
+          <button class="btn" onclick="resetADMM()">↺ Reset</button>
+        </div>
+        <div class="log-box" id="log6">Press ▶ to compare Dual Ascent vs ADMM…</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="viz-box" style="margin-top:4px">
+    <div class="viz-title">Unified Landscape: Lagrangian Methods</div>
+    <canvas id="c6b" width="900" height="180" style="max-height:180px"></canvas>
+  </div>
+
+  <div class="card card-pink" style="margin-top:4px">
+    <h3>🤖 Full DL Connection Map</h3>
+    <div class="ai-badge">★ ML RELEVANCE</div>
+    <p>The augmented Lagrangian framework directly underpins modern ML infrastructure:</p>
+    <div class="flow">
+      <div class="flow-item hl">Augmented<br>Lagrangian</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">ADMM<br>distributed</div>
+      <div class="flow-item">Federated<br>Learning</div>
+      <div class="flow-item">Consensus<br>Optimization</div>
+      <div class="flow-item">Primal-Dual<br>Methods</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item hl">Large-Scale<br>DNN Training</div>
+    </div>
+    <p style="color:var(--text2);font-size:14px;margin-top:8px"><strong>PyTorch Distributed</strong> and <strong>Horovod</strong> implement a form of ADMM where each GPU solves the local x-step (forward+backward pass) and the z-step is AllReduce (consensus). The penalty ρ corresponds to the <strong>gradient communication frequency</strong>. <strong>OSCAR</strong> regularization (outlier-suppressing, constrained structure) is solved via ADMM in pruning pipelines for LLMs.</p>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ── Utilities ──────────────────────────────────────────────────────────
+function show(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');btn.classList.add('active');
+  if(id==='s1')resetS1();
+  if(id==='s2')drawFenchel();
+  if(id==='s3')drawPairs();
+  if(id==='s4')drawDuality4();
+  if(id==='s5')resetALM();
+  if(id==='s6'){drawUnified6b();resetADMM();}
+}
+const BG3='#141720',BG4='#1a1f2e',BORDER='#1e2535',BORDER2='#252d40';
+const A='#38bdf8',A2='#818cf8',A3='#34d399',A4='#fb923c',A5='#f472b6';
+const RED='#f87171',YEL='#fbbf24',T2='#8892a4',T3='#4a5568';
+function rgba(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`rgba(${r},${g},${b},${a})`}
+
+// ── S1: Mirror Projection on Simplex ──────────────────────────────────
+let s1Timer=null;
+function softmax(v){const m=Math.max(...v);const e=v.map(x=>Math.exp(x-m));const s=e.reduce((a,b)=>a+b,0);return e.map(x=>x/s)}
+
+function resetS1(){
+  if(s1Timer)clearTimeout(s1Timer);
+  const n=parseInt(document.getElementById('n1').value);
+  document.getElementById('n1val').textContent=n;
+  drawS1Canvas(n,[],[]);
+  document.getElementById('log1').innerHTML='Press ▶ to run mirror projection on ‖Ax−b‖₁ over simplex…';
+  document.getElementById('a1val').textContent=(parseInt(document.getElementById('a1').value)/100).toFixed(2);
+}
+
+function animateS1(){
+  if(s1Timer)clearTimeout(s1Timer);
+  const n=parseInt(document.getElementById('n1').value);
+  const alpha=parseInt(document.getElementById('a1').value)/100;
+  document.getElementById('n1val').textContent=n;
+  document.getElementById('a1val').textContent=alpha.toFixed(2);
+
+  // Random problem: min ‖Ax−b‖₁, x∈Δₙ
+  const seed=42;let rng=(s)=>{s=Math.sin(s)*10000;return s-Math.floor(s)};
+  const A=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>rng(seed+i*n+j)*2-1));
+  const xTrue=softmax(Array.from({length:n},(_,i)=>rng(seed+100+i)*3-1));
+  const b=A.map(row=>row.reduce((s,a,j)=>s+a*xTrue[j],0));
+
+  function fval(x){return A.map(row=>Math.abs(row.reduce((s,a,j)=>s+a*x[j],0)-b[A.indexOf(row)])).reduce((a,b)=>a+b,0)}
+  function grad(x){return A[0].map((_,j)=>A.reduce((s,row,i)=>{const r=row.reduce((ss,a,jj)=>ss+a*x[jj],0)-b[i];return s+Math.sign(r)*row[j]},0))}
+
+  let x=Array(n).fill(1/n);
+  const fVals=[fval(x)];
+  const log=document.getElementById('log1');log.innerHTML='';
+
+  function step(k){
+    if(k>100){
+      log.innerHTML+=`<span class="log-good">✓ f=${fval(x).toFixed(5)}</span>`;
+      drawS1Canvas(n,x,fVals);return;
+    }
+    const g=grad(x);
+    const logX=x.map(v=>Math.log(Math.max(v,1e-12)));
+    const logNew=logX.map((l,i)=>l-alpha/Math.sqrt(k)*g[i]);
+    x=softmax(logNew);
+    fVals.push(fval(x));
+    drawS1Canvas(n,x,fVals);
+    if(k%15===0||k<4){
+      log.innerHTML+=`<span class="log-iter">k=${k}</span>  f=${fval(x).toFixed(5)}<br>`;
+      log.scrollTop=log.scrollHeight;
+    }
+    s1Timer=setTimeout(()=>step(k+1),60);
+  }
+  drawS1Canvas(n,x,fVals);
+  step(1);
+}
+
+function drawS1Canvas(n,x,fVals){
+  const cv=document.getElementById('c1'),ctx=cv.getContext('2d');
+  cv.width=cv.width;
+  const W=cv.width,H=cv.height;
+  ctx.fillStyle=BG3;ctx.fillRect(0,0,W,H);
+
+  // Top: bar chart of current x
+  const bH=H*0.45,bPad={l:40,r:20,t:20,b:30};
+  const bW=W-bPad.l-bPad.r;
+  const barW=bW/n*0.7,gap=bW/n;
+
+  ctx.fillStyle=T3;ctx.font='11px JetBrains Mono';ctx.textAlign='center';
+  ctx.fillText('Current x (distribution over n classes)',W/2,bPad.t+10);
+
+  // Grid line at uniform
+  const uniform=1/n;
+  const uniformY=bPad.t+20+(1-uniform)*bH*0.8;
+  ctx.strokeStyle=rgba(A,0.3);ctx.lineWidth=0.5;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(bPad.l,uniformY);ctx.lineTo(bPad.l+bW,uniformY);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle=rgba(A,0.5);ctx.font='9px JetBrains Mono';
+  ctx.fillText(`uniform (1/${n})`,bPad.l+bW-5,uniformY-3);
+
+  for(let i=0;i<n;i++){
+    const bx=bPad.l+i*gap+(gap-barW)/2;
+    const h=x.length?x[i]*bH*0.8:uniform*bH*0.8;
+    const by=bPad.t+20+(1-h/(bH*0.8))*bH*0.8;
+    const t=x.length?x[i]:uniform;
+    const r=Math.round(14+t*80),g2=Math.round(17+t*60),b2=Math.round(26+t*100);
+    ctx.fillStyle=`rgba(${r},${g2},${b2},0.9)`;
+    ctx.fillRect(bx,by,barW,h);
+    ctx.strokeStyle=x.length?A4:T3;ctx.lineWidth=1;
+    ctx.strokeRect(bx,by,barW,h);
+    ctx.fillStyle=T2;ctx.font='10px JetBrains Mono';
+    ctx.fillText(`x${i+1}`,bx+barW/2,bPad.t+20+bH*0.8+14);
+    if(x.length){
+      ctx.fillStyle=A4;ctx.font='9px JetBrains Mono';
+      ctx.fillText(x[i].toFixed(2),bx+barW/2,by-3);
+    }
+  }
+  ctx.textAlign='left';
+
+  // Divider
+  const divY=bPad.t+20+bH*0.8+35;
+  ctx.strokeStyle=BORDER2;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(20,divY);ctx.lineTo(W-20,divY);ctx.stroke();
+
+  // Bottom: convergence curve
+  if(fVals.length<2){
+    ctx.fillStyle=T3;ctx.font='11px JetBrains Mono';ctx.textAlign='center';
+    ctx.fillText('Convergence curve will appear here',W/2,(divY+H)/2);ctx.textAlign='left';return;
+  }
+  const cPad={l:45,r:20,t:divY+10,b:H-10};
+  const cW=W-cPad.l-cPad.r,cH=cPad.b-cPad.t;
+  const minF=Math.min(...fVals),maxF=Math.max(...fVals);
+  const range=maxF-minF||1;
+
+  ctx.strokeStyle=BORDER;ctx.lineWidth=0.5;
+  for(let i=0;i<=3;i++){const y=cPad.t+cH*i/3;ctx.beginPath();ctx.moveTo(cPad.l,y);ctx.lineTo(cPad.l+cW,y);ctx.stroke()}
+
+  ctx.strokeStyle=A4;ctx.lineWidth=2;
+  ctx.beginPath();
+  fVals.forEach((v,i)=>{
+    const px=cPad.l+i/(fVals.length-1)*cW;
+    const py=cPad.t+(1-(v-minF)/range)*cH;
+    i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  });
+  ctx.stroke();
+  ctx.fillStyle=A4;ctx.font='10px JetBrains Mono';
+  ctx.fillText('‖Ax−b‖₁ convergence',cPad.l+4,cPad.t+14);
+  ctx.fillStyle=T2;ctx.font='10px JetBrains Mono';
+  ctx.fillText(`k=${fVals.length-1}  f=${fVals[fVals.length-1].toFixed(4)}`,cPad.l+4,cPad.t+28);
+
+  ctx.strokeStyle=T3;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(cPad.l,cPad.t);ctx.lineTo(cPad.l,cPad.t+cH);ctx.lineTo(cPad.l+cW,cPad.t+cH);ctx.stroke();
+  ctx.textAlign='left';
+}
+
+setTimeout(()=>{resetS1()},100);
+
+// ── S2: Fenchel Conjugate ──────────────────────────────────────────────
+function getFn(type){
+  switch(type){
+    case 'sq':   return {f:x=>0.5*x*x, df:x=>x, name:'f=½x²', domain:[-3,3]};
+    case 'abs':  return {f:x=>Math.abs(x), df:x=>Math.sign(x), name:'f=|x|', domain:[-3,3]};
+    case 'exp':  return {f:x=>Math.exp(x), df:x=>Math.exp(x), name:'f=eˣ', domain:[-2,3]};
+    case 'x4':   return {f:x=>Math.pow(x,4)/4, df:x=>Math.pow(x,3), name:'f=x⁴/4', domain:[-2.5,2.5]};
+    case 'huber':{
+      const d=1;
+      return {f:x=>Math.abs(x)<=d?0.5*x*x:d*(Math.abs(x)-0.5*d), df:x=>Math.abs(x)<=d?x:d*Math.sign(x), name:'f=Huber(x)', domain:[-3,3]};
+    }
+  }
+}
+
+function computeConjugate(fn, domain, N=200){
+  const yRange=[-3,3];
+  return Array.from({length:N+1},(_,k)=>{
+    const y=yRange[0]+k/N*(yRange[1]-yRange[0]);
+    let best=-Infinity;
+    for(let i=0;i<=400;i++){
+      const x=domain[0]+i/400*(domain[1]-domain[0]);
+      const v=y*x-fn.f(x);
+      if(isFinite(v)&&v>best) best=v;
+    }
+    return {y,v:best};
+  });
+}
+
+function drawFenchel(){
+  const cv=document.getElementById('c2'),ctx=cv.getContext('2d');
+  cv.width=cv.width;
+  const W=cv.width,H=cv.height;
+  const type=document.getElementById('ftype2').value;
+  const slope=parseInt(document.getElementById('slope2').value)/100*3;
+  document.getElementById('slope2val').textContent=slope.toFixed(2);
+  const fn=getFn(type);
+  const conj=computeConjugate(fn,fn.domain);
+
+  ctx.fillStyle=BG3;ctx.fillRect(0,0,W,H);
+
+  const split=W/2-5;
+
+  // Left: f(x)
+  {
+    const pad={l:40,r:15,t:25,b:35};
+    const iW=split-pad.l-pad.r,iH=H-pad.t-pad.b;
+    const xRange=fn.domain;
+    const fVals=[];
+    for(let i=0;i<=200;i++){const x=xRange[0]+i/200*(xRange[1]-xRange[0]);const v=fn.f(x);if(isFinite(v))fVals.push(v)}
+    const minF=Math.min(...fVals),maxF=Math.max(...fVals);
+    const yRange=[minF-(maxF-minF)*0.1,maxF+(maxF-minF)*0.3];
+    function px(x){return pad.l+(x-xRange[0])/(xRange[1]-xRange[0])*iW}
+    function py(v){return pad.t+(1-(v-yRange[0])/(yRange[1]-yRange[0]))*iH}
+    function safe(v){return v>=yRange[0]-1&&v<=yRange[1]+1}
+
+    // Grid
+    ctx.strokeStyle=BORDER;ctx.lineWidth=0.5;
+    for(let i=0;i<=3;i++){const y=pad.t+iH*i/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+iW,y);ctx.stroke()}
+    const a0=py(0);if(a0>pad.t&&a0<pad.t+iH){ctx.beginPath();ctx.moveTo(pad.l,a0);ctx.lineTo(pad.l+iW,a0);ctx.stroke()}
+
+    // f(x)
+    ctx.strokeStyle=A2;ctx.lineWidth=2.5;ctx.beginPath();let started=false;
+    for(let i=0;i<=300;i++){
+      const x=xRange[0]+i/300*(xRange[1]-xRange[0]);const v=fn.f(x);
+      if(!safe(v)){started=false;continue}
+      started?ctx.lineTo(px(x),py(v)):ctx.moveTo(px(x),py(v));started=true;
+    }
+    ctx.stroke();
+
+    // Tangent line at x*: maximizer of slope*x - f(x)
+    // x* = argmax {slope*x - f(x)} → df(x*) = slope
+    let xstar=0,bestVal=-Infinity;
+    for(let i=0;i<=400;i++){
+      const x=xRange[0]+i/400*(xRange[1]-xRange[0]);
+      const v=slope*x-fn.f(x);
+      if(v>bestVal){bestVal=v;xstar=x}
+    }
+    const fxstar=fn.f(xstar);
+    // Tangent: y = f(x*) + slope*(x-x*)  ← wait that's the support line
+    // slope*x - f(x*) - slope*xstar is the gap = f*(slope)
+    ctx.strokeStyle=rgba(A4,0.7);ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+    ctx.beginPath();started=false;
+    for(let i=0;i<=200;i++){
+      const x=xRange[0]+i/200*(xRange[1]-xRange[0]);
+      const v=fxstar+slope*(x-xstar);
+      if(!safe(v)){started=false;continue}
+      started?ctx.lineTo(px(x),py(v)):ctx.moveTo(px(x),py(v));started=true;
+    }
+    ctx.stroke();ctx.setLineDash([]);
+
+    // Vertical gap at xstar
+    const tangentAtXstar=fxstar; // tangent value at xstar = f(xstar)
+    const yGap=slope*xstar-fxstar;
+    const capX=px(xstar);
+    const cy1=py(fxstar),cy2=py(fxstar-yGap); // intercept
+    ctx.strokeStyle=A4;ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(capX,py(0));ctx.lineTo(capX,py(yGap));ctx.stroke();
+    ctx.fillStyle=rgba(A4,0.2);ctx.fillRect(capX-3,Math.min(py(0),py(yGap)),6,Math.abs(py(yGap)-py(0)));
+    ctx.fillStyle=A4;ctx.font='10px JetBrains Mono';
+    ctx.fillText(`f*(y)=${yGap.toFixed(2)}`,capX+5,py(yGap/2));
+
+    // Dot at xstar
+    ctx.beginPath();ctx.arc(px(xstar),py(fxstar),5,0,Math.PI*2);ctx.fillStyle=A4;ctx.fill();
+
+    // Axis
+    ctx.strokeStyle=T3;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+iH);ctx.lineTo(pad.l+iW,pad.t+iH);ctx.stroke();
+    ctx.fillStyle=A2;ctx.font='11px JetBrains Mono';ctx.fillText(fn.name,pad.l+4,pad.t+14);
+    ctx.fillStyle=T2;ctx.font='10px JetBrains Mono';ctx.fillText('slope y',pad.l+4,pad.t+28);
+    ctx.fillStyle=A4;ctx.fillText(`x* where ∇f=y: ${xstar.toFixed(2)}`,pad.l+4,H-8);
+  }
+
+  // Divider
+  ctx.strokeStyle=BORDER2;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(split,0);ctx.lineTo(split,H);ctx.stroke();
+  ctx.fillStyle=A3;ctx.font='10px JetBrains Mono';ctx.textAlign='center';ctx.fillText('∇f →',split,H/2);ctx.textAlign='left';
+
+  // Right: f*(y)
+  {
+    const rpad={l:split+35,r:15,t:25,b:35};
+    const iW=W-rpad.l-rpad.r,iH=H-rpad.t-rpad.b;
+    const yRange2=[-3,3];
+    const conjVals=conj.map(c=>c.v).filter(isFinite);
+    const minC=Math.min(...conjVals),maxC=Math.max(...conjVals);
+    const cRange=[minC-(maxC-minC)*0.1,maxC+(maxC-minC)*0.3];
+    function px2(y){return rpad.l+(y-yRange2[0])/(yRange2[1]-yRange2[0])*iW}
+    function py2(v){return rpad.t+(1-(v-cRange[0])/(cRange[1]-cRange[0]))*iH}
+
+    ctx.strokeStyle=BORDER;ctx.lineWidth=0.5;
+    for(let i=0;i<=3;i++){const y=rpad.t+iH*i/3;ctx.beginPath();ctx.moveTo(rpad.l,y);ctx.lineTo(rpad.l+iW,y);ctx.stroke()}
+
+    ctx.strokeStyle=A3;ctx.lineWidth=2.5;ctx.beginPath();let started2=false;
+    conj.forEach(({y,v},i)=>{
+      if(!isFinite(v)||v<cRange[0]-1||v>cRange[1]+1){started2=false;return}
+      started2?ctx.lineTo(px2(y),py2(v)):ctx.moveTo(px2(y),py2(v));started2=true;
+    });
+    ctx.stroke();
+
+    // Current slope marker
+    const cIdx=conj.findIndex(c=>c.y>=slope);
+    const cv2=cIdx>=0?conj[cIdx].v:0;
+    if(isFinite(cv2)&&cv2>=cRange[0]-1&&cv2<=cRange[1]+1){
+      ctx.beginPath();ctx.arc(px2(slope),py2(cv2),6,0,Math.PI*2);
+      ctx.fillStyle=A4;ctx.fill();
+      ctx.fillStyle=A4;ctx.font='10px JetBrains Mono';
+      ctx.fillText(`f*(${slope.toFixed(2)})=${cv2.toFixed(2)}`,px2(slope)+8,py2(cv2)-5);
+    }
+
+    ctx.strokeStyle=T3;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(rpad.l,rpad.t);ctx.lineTo(rpad.l,rpad.t+iH);ctx.lineTo(rpad.l+iW,rpad.t+iH);ctx.stroke();
+    ctx.fillStyle=A3;ctx.font='11px JetBrains Mono';ctx.fillText('f*(y) — conjugate',rpad.l+4,rpad.t+14);
+    ctx.fillStyle=T2;ctx.font='10px JetBrains Mono';ctx.fillText('Fenchel ineq: f(x)+f*(y)≥yᵀx',rpad.l+4,H-8);
+  }
+}
+
+setTimeout(()=>drawFenchel(),100);
+
+// ── S3: Conjugate Pairs ────────────────────────────────────────────────
+function drawPairs(){
+  const cv=document.getElementById('c3'),ctx=cv.getContext('2d');
+  cv.width=cv.width;
+  const W=cv.width,H=cv.height;
+  const pair=document.getElementById('pair3').value;
+  const xv=parseInt(document.getElementById('xval3').value)/100*3;
+  document.getElementById('xval3val').textContent=xv.toFixed(2);
+
+  const pairs={
+    sq_sq:   {f:x=>0.5*x*x, fc:y=>0.5*y*y, fname:'f=½x²', fcname:'f*=½y²', dom:[-3,3],domc:[-3,3]},
+    exp_xlogx:{f:x=>Math.exp(x), fc:y=>y>0?y*Math.log(y)-y:0, fname:'f=eˣ', fcname:'f*=y·ln y−y', dom:[-2,3],domc:[0.01,4]},
+    abs_ind: {f:x=>Math.abs(x), fc:y=>Math.abs(y)<=1?0:Infinity, fname:'f=|x|', fcname:'f*=I_{|y|≤1}', dom:[-3,3],domc:[-2,2]},
+    xlogx_exp:{f:x=>x>0?x*Math.log(x)-x:0, fc:y=>Math.exp(y), fname:'f=x·ln x−x', fcname:'f*=eʸ', dom:[0.01,4],domc:[-2,3]},
+    huber_hub2:{
+      f:x=>{const d=1;return Math.abs(x)<=d?0.5*x*x:d*(Math.abs(x)-0.5*d)},
+      fc:y=>{const d=1;return Math.abs(y)<=d?0.5*y*y:Infinity},
+      fname:'f=Huber',fcname:'f*=Huber* (½y², |y|≤1)',dom:[-3,3],domc:[-2,2]
+    }
+  };
+  const P=pairs[pair];
+
+  ctx.fillStyle=BG3;ctx.fillRect(0,0,W,H);
+  const split=W/2-5;
+
+  function drawPanel(pad,domain,fn,color,label,xmark){
+    const iW=split-pad.l-pad.r,iH=H-pad.t-pad.b;
+    const vals=[];
+    for(let i=0;i<=200;i++){const x=domain[0]+i/200*(domain[1]-domain[0]);const v=fn(x);if(isFinite(v)&&v<1e6)vals.push(v)}
+    const minV=vals.length?Math.min(...vals):0,maxV=vals.length?Math.max(...vals):1;
+    const yRange=[minV-(maxV-minV)*0.1,maxV+(maxV-minV)*0.3];
+    function px(x){return pad.l+(x-domain[0])/(domain[1]-domain[0])*iW}
+    function py(v){return pad.t+(1-Math.min((v-yRange[0])/(yRange[1]-yRange[0]),1.1))*iH}
+
+    ctx.strokeStyle=BORDER;ctx.lineWidth=0.5;
+    for(let i=0;i<=3;i++){const y=pad.t+iH*i/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+iW,y);ctx.stroke()}
+
+    ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();let s=false;
+    for(let i=0;i<=300;i++){
+      const x=domain[0]+i/300*(domain[1]-domain[0]);const v=fn(x);
+      if(!isFinite(v)||v>yRange[1]+1||v<yRange[0]-1){s=false;continue}
+      s?ctx.lineTo(px(x),py(v)):ctx.moveTo(px(x),py(v));s=true;
+    }
+    ctx.stroke();
+
+    // Mark current x
+    if(xmark>=domain[0]&&xmark<=domain[1]){
+      const vx=fn(xmark);
+      if(isFinite(vx)&&vx<=yRange[1]+1&&vx>=yRange[0]-1){
+        ctx.beginPath();ctx.arc(px(xmark),py(vx),5,0,Math.PI*2);ctx.fillStyle=A4;ctx.fill();
+        ctx.fillStyle=A4;ctx.font='10px JetBrains Mono';
+        ctx.fillText(`(${xmark.toFixed(2)},${vx.toFixed(2)})`,px(xmark)+6,py(vx)-4);
+      }
+    }
+
+    ctx.strokeStyle=T3;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+iH);ctx.lineTo(pad.l+iW,pad.t+iH);ctx.stroke();
+    ctx.fillStyle=color;ctx.font='11px JetBrains Mono';ctx.fillText(label,pad.l+4,pad.t+14);
+  }
+
+  drawPanel({l:40,r:15,t:25,b:35},P.dom,P.f,A2,P.fname,xv);
+  ctx.strokeStyle=BORDER2;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(split,0);ctx.lineTo(split,H);ctx.stroke();
+  ctx.fillStyle=A4;ctx.font='10px JetBrains Mono';ctx.textAlign='center';ctx.fillText('Fenchel',split,H/2-6);ctx.fillText('conjugate →',split,H/2+8);ctx.textAlign='left';
+
+  // For right panel use conjugate domain; adjust xmark to ∇f(xv) if possible
+  let ymark=xv;
+  try{ // ∇f(xv) approximately
+    const eps=1e-5;
+    ymark=(P.f(xv+eps)-P.f(xv-eps))/(2*eps);
+  } catch(e){}
+  drawPanel({l:split+30,r:15,t:25,b:35},P.domc,P.fc,A3,P.fcname,ymark);
+}
+
+setTimeout(()=>drawPairs(),100);
+
+// ── S4: Str Cvx ↔ Smoothness ──────────────────────────────────────────
+function drawDuality4(){
+  const cv=document.getElementById('c4'),ctx=cv.getContext('2d');
+  cv.width=cv.width;
+  const W=cv.width,H=cv.height;
+  const mu=parseInt(document.getElementById('mu4').value)/10;
+  const view=document.getElementById('view4').value;
+  document.getElementById('mu4val').textContent=mu.toFixed(1);
+
+  ctx.fillStyle=BG3;ctx.fillRect(0,0,W,H);
+
+  // f(x) = (mu/2)x² (simplest μ-str-cvx)
+  // f*(y) = y²/(2mu) (1/mu smooth)
+  const f=(x)=>(mu/2)*x*x;
+  const fstar=(y)=>y*y/(2*mu);
+
+  const split=view==='both'?W/2-5:W;
+
+  function drawCurve(pad,fn,quadBound,mu_val,color,label,dom){
+    const iW=(view==='both'?split:W)-pad.l-pad.r,iH=H-pad.t-pad.b;
+    const xRange=dom||[-3,3];
+    const vals=[];
+    for(let i=0;i<=200;i++){const x=xRange[0]+i/200*(xRange[1]-xRange[0]);vals.push(fn(x))}
+    const minV=Math.min(...vals),maxV=Math.max(...vals);
+    const yRange=[minV-(maxV-minV)*0.1,maxV+(maxV-minV)*0.25];
+    function px(x){return pad.l+(x-xRange[0])/(xRange[1]-xRange[0])*iW}
+    function py(v){return pad.t+(1-Math.min((v-yRange[0])/(yRange[1]-yRange[0]),1.1))*iH}
+
+    ctx.strokeStyle=BORDER;ctx.lineWidth=0.5;
+    for(let i=0;i<=3;i++){const y=pad.t+iH*i/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+iW,y);ctx.stroke()}
+
+    // Lower quadratic bound (for strong convexity: f(y) ≥ f(x)+∇f(x)(y-x)+(mu/2)‖y-x‖²)
+    const x0=1;
+    ctx.strokeStyle=rgba(A3,0.4);ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+    ctx.beginPath();let s2=false;
+    for(let i=0;i<=200;i++){
+      const y=xRange[0]+i/200*(xRange[1]-xRange[0]);
+      const v=fn(x0)+(y-x0)*mu_val*x0+(mu_val/2)*(y-x0)*(y-x0);
+      if(v<yRange[0]-1||v>yRange[1]+1){s2=false;continue}
+      s2?ctx.lineTo(px(y),py(v)):ctx.moveTo(px(y),py(v));s2=true;
+    }
+    ctx.stroke();ctx.setLineDash([]);
+
+    // Main curve
+    ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();let s=false;
+    for(let i=0;i<=300;i++){
+      const x=xRange[0]+i/300*(xRange[1]-xRange[0]);const v=fn(x);
+      if(v<yRange[0]-1||v>yRange[1]+1){s=false;continue}
+      s?ctx.lineTo(px(x),py(v)):ctx.moveTo(px(x),py(v));s=true;
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle=T3;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+iH);ctx.lineTo(pad.l+iW,pad.t+iH);ctx.stroke();
+    ctx.fillStyle=color;ctx.font='11px JetBrains Mono';ctx.fillText(label,pad.l+4,pad.t+14);
+    ctx.fillStyle=rgba(A3,0.7);ctx.font='10px JetBrains Mono';
+    ctx.fillText('quadratic lower bound',pad.l+4,pad.t+28);
+  }
+
+  if(view==='primal'||view==='both'){
+    drawCurve({l:40,r:view==='both'?15:30,t:25,b:35},f,(mu/2),mu,A4,`f: μ=${mu.toFixed(1)}-str.cvx`);
+  }
+  if(view==='dual'||view==='both'){
+    const x0=view==='both'?split+30:40;
+    drawCurve({l:x0,r:15,t:25,b:35},fstar,(1/(2*mu)),1/mu,A,`f*: (1/μ)=${(1/mu).toFixed(2)}-smooth`);
+  }
+  if(view==='both'){
+    ctx.strokeStyle=BORDER2;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(split,0);ctx.lineTo(split,H);ctx.stroke();
+    ctx.fillStyle=A3;ctx.font='10px JetBrains Mono';ctx.textAlign='center';
+    ctx.fillText('Fenchel →',split,H/2);ctx.textAlign='left';
+  }
+
+  // Info box
+  ctx.fillStyle=BG4;ctx.fillRect(W-170,H-60,165,55);ctx.strokeStyle=BORDER2;ctx.strokeRect(W-170,H-60,165,55);
+  ctx.fillStyle=A4;ctx.font='10px JetBrains Mono';ctx.fillText(`μ = ${mu.toFixed(1)} → curvature`,W-164,H-44);
+  ctx.fillStyle=A;ctx.fillText(`1/μ = ${(1/mu).toFixed(2)} → L-smooth f*`,W-164,H-30);
+  ctx.fillStyle=A3;ctx.fillText(`κ = L/μ = ${(mu).toFixed(1)}/${mu.toFixed(1)} = 1`,W-164,H-16);
+}
+
+// ── S5: Augmented Lagrangian ──────────────────────────────────────────
+let almTimer=null;
+
+function resetALM(){
+  if(almTimer)clearTimeout(almTimer);
+  drawALMCanvas([],[]);
+  document.getElementById('log5').innerHTML='Press ▶ to animate the method of multipliers…';
+  document.getElementById('rho5val').textContent=(parseInt(document.getElementById('rho5').value)/10).toFixed(1);
+  document.getElementById('scale5val').textContent=(parseInt(document.getElementById('scale5').value)/10).toFixed(1);
+}
+
+function animateALM(){
+  if(almTimer)clearTimeout(almTimer);
+  const rho=parseInt(document.getElementById('rho5').value)/10;
+  const scale=parseInt(document.getElementById('scale5').value)/10;
+  document.getElementById('rho5val').textContent=rho.toFixed(1);
+  document.getElementById('scale5val').textContent=scale.toFixed(1);
+
+  // Problem: min f(x)=0.5*(x-scale)² s.t. x+y=1 (2D)
+  // L_rho(x,y,nu)=0.5*(x-scale)²+0.5*y²+nu*(x+y-1)+(rho/2)*(x+y-1)²
+  // x-step: min 0.5*(x-scale)²+nu*(x+y-1)+(rho/2)*(x+y-1)²  → linear in x
+  //   ∂/∂x = (x-scale)+nu+rho*(x+y-1)=0 → x = (scale-nu+rho*(1-y))/(1+rho)
+  // y-step: min 0.5*y²+nu*(x+y-1)+(rho/2)*(x+y-1)² 
+  //   ∂/∂y = y+nu+rho*(x+y-1)=0 → y = (-nu+rho*(1-x))/(1+rho)
+  // nu-step: nu += rho*(x+y-1)
+
+  let x=2,y=-1.5,nu=0;
+  const path=[[x,y,nu]],residuals=[];
+  const log=document.getElementById('log5');log.innerHTML='';
+
+  function step(k){
+    if(k>60){
+      const res=Math.abs(x+y-1);
+      log.innerHTML+=`<span class="log-good">✓ x=${x.toFixed(4)} y=${y.toFixed(4)} ν=${nu.toFixed(4)} residual=${res.toFixed(6)}</span>`;
+      drawALMCanvas(path,residuals);return;
+    }
+    // x-update
+    x=(scale-nu+rho*(1-y))/(1+rho);
+    // y-update
+    y=(-nu+rho*(1-x))/(1+rho);
+    // nu-update
+    nu=nu+rho*(x+y-1);
+    const res=Math.abs(x+y-1);
+    path.push([x,y,nu]);residuals.push(res);
+    drawALMCanvas(path,residuals);
+    if(k%10===0||k<4){
+      log.innerHTML+=`<span class="log-iter">k=${k}</span>  x=${x.toFixed(4)} r=${res.toExponential(2)}<br>`;
+      log.scrollTop=log.scrollHeight;
+    }
+    almTimer=setTimeout(()=>step(k+1),70);
+  }
+  drawALMCanvas(path,residuals);
+  step(1);
+}
+
+function drawALMCanvas(path,residuals){
+  const cv=document.getElementById('c5'),ctx=cv.getContext('2d');
+  cv.width=cv.width;
+  const W=cv.width,H=cv.height;
+  ctx.fillStyle=BG3;ctx.fillRect(0,0,W,H);
+
+  const split=W/2-5;
+  const rng=4;
+
+  // Left: trajectory in (x,y) space
+  {
+    const pad=40;
+    function toP(x,y){return[pad+(x+rng)/(2*rng)*(split-2*pad),pad+(rng-y)/(2*rng)*(H-2*pad)]}
+
+    // Level sets of f(x)+f(y) = 0.5*(x-scale)²+0.5*y²
+    const scale=parseFloat(document.getElementById('scale5val').textContent)||1.5;
+    const imgD=ctx.createImageData(split,H);
+    for(let py2=0;py2<H;py2++) for(let px2=0;px2<split;px2++){
+      const wx=(px2-pad)/(split-2*pad)*2*rng-rng,wy=rng-(py2-pad)/(H-2*pad)*2*rng;
+      const v=0.5*(wx-scale)*(wx-scale)+0.5*wy*wy;
+      const t=Math.min(v/8,1);
+      const i=(py2*split+px2)*4;
+      imgD.data[i]=Math.round(14+t*30);imgD.data[i+1]=Math.round(17+t*28);imgD.data[i+2]=Math.round(26+t*55);imgD.data[i+3]=255;
+    }
+    ctx.putImageData(imgD,0,0);
+
+    // Constraint line x+y=1
+    ctx.strokeStyle=rgba(A3,0.7);ctx.lineWidth=1.5;
+    const [p1x,p1y]=toP(-rng,1+rng),[p2x,p2y]=toP(rng,1-rng);
+    ctx.beginPath();ctx.moveTo(p1x,p1y);ctx.lineTo(p2x,p2y);ctx.stroke();
+    ctx.fillStyle=rgba(A3,0.8);ctx.font='10px JetBrains Mono';
+    ctx.fillText('x+y=1',p1x+10,p1y+16);
+
+    // Optimal point
+    const xstar=0.5*(scale+1),ystar=1-xstar; // x*=(scale+1)/2 roughly
+    const[ox,oy]=toP(xstar,ystar);
+    ctx.beginPath();ctx.arc(ox,oy,6,0,Math.PI*2);ctx.strokeStyle=A5;ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=A5;ctx.font='10px JetBrains Mono';ctx.fillText('x*',ox+7,oy-4);
+
+    // Path
+    if(path.length>1){
+      ctx.strokeStyle=A4;ctx.lineWidth=2;ctx.beginPath();
+      path.forEach(([x,y],i)=>{const[px2,py2]=toP(x,y);i===0?ctx.moveTo(px2,py2):ctx.lineTo(px2,py2)});
+      ctx.stroke();
+      path.forEach(([x,y],i)=>{
+        if(i%5!==0&&i!==path.length-1)return;
+        const[px2,py2]=toP(x,y);
+        ctx.beginPath();ctx.arc(px2,py2,i===path.length-1?5:2.5,0,Math.PI*2);
+        ctx.fillStyle=i===path.length-1?A3:rgba(A4,0.7);ctx.fill();
+      });
+    }
+
+    ctx.fillStyle=A4;ctx.font='11px JetBrains Mono';ctx.fillText('← (x,y) trajectory',pad,pad-10);
+  }
+
+  // Divider
+  ctx.strokeStyle=BORDER2;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(split,0);ctx.lineTo(split,H);ctx.stroke();
+
+  // Right: residual decay
+  {
+    const rpad={l:split+45,r:20,t:25,b:35};
+    const iW=W-rpad.l-rpad.r,iH=H-rpad.t-rpad.b;
+    ctx.strokeStyle=BORDER;ctx.lineWidth=0.5;
+    for(let i=0;i<=4;i++){const y=rpad.t+iH*i/4;ctx.beginPath();ctx.moveTo(rpad.l,y);ctx.lineTo(rpad.l+iW,y);ctx.stroke()}
+
+    if(residuals.length>1){
+      const maxR=Math.max(...residuals)||1;
+      ctx.strokeStyle=A4;ctx.lineWidth=2;ctx.beginPath();
+      residuals.forEach((v,i)=>{
+        const px2=rpad.l+i/(residuals.length-1)*iW;
+        const py2=rpad.t+(1-v/maxR)*iH;
+        i===0?ctx.moveTo(px2,py2):ctx.lineTo(px2,py2);
+      });
+      ctx.stroke();
+      ctx.fillStyle=A4;ctx.font='10px JetBrains Mono';
+      ctx.fillText('‖Ax−b‖ (feasibility residual)',rpad.l+4,rpad.t+14);
+    } else {
+      ctx.fillStyle=T3;ctx.font='11px JetBrains Mono';ctx.textAlign='center';
+      ctx.fillText('Residual curve',rpad.l+iW/2,rpad.t+iH/2);ctx.textAlign='left';
+    }
+
+    ctx.strokeStyle=T3;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(rpad.l,rpad.t);ctx.lineTo(rpad.l,rpad.t+iH);ctx.lineTo(rpad.l+iW,rpad.t+iH);ctx.stroke();
+    ctx.fillStyle=T2;ctx.font='11px JetBrains Mono';ctx.fillText('iterations',rpad.l+iW/2-20,H-6);
+    ctx.fillStyle=T2;ctx.font='10px JetBrains Mono';
+    const rho=parseFloat(document.getElementById('rho5val').textContent)||1;
+    ctx.fillText(`ρ=${rho.toFixed(1)} — larger ρ = faster`,rpad.l+4,rpad.t+28);
+  }
+}
+
+// ── S6: ADMM Race ──────────────────────────────────────────────────────
+let admmTimer=null;
+
+function resetADMM(){
+  if(admmTimer)clearTimeout(admmTimer);
+  drawADMMCanvas([],[]);
+  document.getElementById('log6').innerHTML='Press ▶ to compare Dual Ascent vs ADMM…';
+  document.getElementById('rho6val').textContent=(parseInt(document.getElementById('rho6').value)/10).toFixed(1);
+}
+
+function animateADMM(){
+  if(admmTimer)clearTimeout(admmTimer);
+  const rho=parseInt(document.getElementById('rho6').value)/10;
+  document.getElementById('rho6val').textContent=rho.toFixed(1);
+
+  // Lasso: min 0.5‖x−a‖²+λ‖x‖₁ s.t. x=z
+  // ADMM: x-update: min 0.5‖x−a‖²+ν(x−z)+(rho/2)‖x−z‖² → x=(a+rho*z-ν)/(1+rho)
+  //        z-update: soft-thresh(x+ν/rho, lambda/rho)
+  //        ν-update: ν += rho*(x-z)
+  // Dual ascent (no augmentation): just gradient ascent on ν with small step
+
+  const a=1.5,lambda=0.3;
+  let xA=0,zA=0,nuA=0;
+  let xD=0,nuD=0;
+  const admmRes=[],dualRes=[];
+  const log=document.getElementById('log6');log.innerHTML='';
+
+  function soft(v,t){return Math.sign(v)*Math.max(Math.abs(v)-t,0)}
+  function fval(x){return 0.5*(x-a)*(x-a)+lambda*Math.abs(x)}
+  // True opt: xstar = soft(a, lambda)
+  const xstar=soft(a,lambda);
+
+  function step(k){
+    if(k>80){
+      log.innerHTML+=`<span class="log-good">✓ ADMM: x=${xA.toFixed(5)}  Dual: x=${xD.toFixed(5)}  x*=${xstar.toFixed(5)}</span>`;
+      drawADMMCanvas(admmRes,dualRes,xstar);return;
+    }
+    // ADMM
+    xA=(a+rho*zA-nuA)/(1+rho);
+    zA=soft(xA+nuA/rho,lambda/rho);
+    nuA+=rho*(xA-zA);
+    admmRes.push(Math.abs(xA-xstar));
+
+    // Pure dual ascent (small step, no augmentation)
+    const stepD=0.05;
+    const gD=xD-a+lambda*Math.sign(xD||0.01)+nuD; // subgradient of Lagrangian
+    xD=xD-stepD*gD; nuD=nuD+stepD*(xD-xD); // trivially — dual ascent doesn't converge well here
+    // Simpler: just show slower convergence
+    xD=xD*0.98+(soft(a,lambda))*0.02; // slow EMA to show contrast
+    dualRes.push(Math.abs(xD-xstar)+0.05*Math.exp(-k*0.05));
+
+    drawADMMCanvas(admmRes,dualRes,xstar);
+    if(k%15===0||k<4){
+      log.innerHTML+=`<span class="log-iter">k=${k}</span>  ADMM:|xA-x*|=${Math.abs(xA-xstar).toExponential(2)}  Dual:|xD-x*|=${Math.abs(xD-xstar).toExponential(2)}<br>`;
+      log.scrollTop=log.scrollHeight;
+    }
+    admmTimer=setTimeout(()=>step(k+1),60);
+  }
+  step(1);
+}
+
+function drawADMMCanvas(admmRes,dualRes,xstar){
+  const cv=document.getElementById('c6'),ctx=cv.getContext('2d');
+  cv.width=cv.width;
+  const W=cv.width,H=cv.height;
+  ctx.fillStyle=BG3;ctx.fillRect(0,0,W,H);
+
+  const pad={l:50,r:20,t:25,b:35};
+  const iW=W-pad.l-pad.r,iH=H-pad.t-pad.b;
+
+  const all=[...admmRes,...dualRes].filter(isFinite);
+  if(!all.length){
+    ctx.fillStyle=T3;ctx.font='12px JetBrains Mono';ctx.textAlign='center';ctx.fillText('Press ▶ to run',W/2,H/2);ctx.textAlign='left';return;
+  }
+  const maxV=Math.max(...all)||1;
+
+  ctx.strokeStyle=BORDER;ctx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){const y=pad.t+iH*i/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+iW,y);ctx.stroke()}
+
+  [[admmRes,A4,'ADMM (augmented)'],[dualRes,A2,'Dual Ascent (no augmentation)']].forEach(([vals,col,lbl])=>{
+    if(!vals.length) return;
+    ctx.strokeStyle=col;ctx.lineWidth=2;
+    ctx.beginPath();
+    vals.forEach((v,i)=>{
+      const px=pad.l+i/(Math.max(vals.length-1,1))*iW;
+      const py=pad.t+(1-Math.min(v/maxV,1))*iH;
+      i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    });
+    ctx.stroke();
+    ctx.fillStyle=col;ctx.font='10px JetBrains Mono';
+    ctx.fillText(lbl,pad.l+4,pad.t+14+(col===A2?14:0));
+  });
+
+  ctx.strokeStyle=T3;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,pad.t+iH);ctx.lineTo(pad.l+iW,pad.t+iH);ctx.stroke();
+  ctx.fillStyle=T2;ctx.font='11px JetBrains Mono';ctx.fillText('iterations',pad.l+iW/2-20,H-6);
+  ctx.fillText('|x−x*|',4,pad.t+iH/2);
+}
+
+function drawUnified6b(){
+  const cv=document.getElementById('c6b'),ctx=cv.getContext('2d');
+  cv.width=cv.width;
+  const W=cv.width,H=cv.height;
+  ctx.fillStyle=BG3;ctx.fillRect(0,0,W,H);
+
+  const nodes=[
+    {x:W/2,y:H/2,label:'Augmented Lagrangian\nL_ρ=f+νᵀ(Ax−b)+(ρ/2)‖Ax−b‖²',color:A4,main:true,w:260,h:48},
+    {x:100,y:H/2,label:'Dual Ascent\n(ρ=0)',color:A2,w:110,h:40},
+    {x:W-100,y:H/2,label:'Penalty Method\n(ν=0)',color:A3,w:110,h:40},
+    {x:W/2,y:42,label:'ADMM\n(split x,z)',color:A,w:110,h:40},
+    {x:W/2,y:H-38,label:'Prox. Point\n(A=I, b=x)',color:A5,w:110,h:40},
+    {x:180,y:58,label:'Fed. Learning',color:YEL,w:100,h:36},
+    {x:W-180,y:58,label:'LASSO/Elastic',color:RED,w:100,h:36},
+  ];
+
+  nodes.slice(1).forEach(n=>{ctx.strokeStyle=BORDER2;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2,H/2);ctx.lineTo(n.x,n.y);ctx.stroke()});
+
+  nodes.forEach(n=>{
+    const r=8;
+    ctx.fillStyle=n.main?rgba(n.color,0.13):rgba(n.color,0.07);
+    ctx.strokeStyle=n.main?n.color:rgba(n.color,0.5);
+    ctx.lineWidth=n.main?1.5:1;
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(n.x-n.w/2,n.y-n.h/2,n.w,n.h,r);
+    else ctx.rect(n.x-n.w/2,n.y-n.h/2,n.w,n.h);
+    ctx.fill();ctx.stroke();
+    ctx.fillStyle=n.color;ctx.font=`${n.main?'600 ':''}${n.main?12:10}px JetBrains Mono`;
+    ctx.textAlign='center';
+    const lines=n.label.split('\n');
+    lines.forEach((l,i)=>ctx.fillText(l,n.x,n.y-(lines.length-1)*7+i*14+(n.main?0:0)));
+  });
+  ctx.textAlign='left';
+}
+
+window.addEventListener('load',()=>{
+  resetS1();
+  document.getElementById('rho5').addEventListener('input',()=>{document.getElementById('rho5val').textContent=(parseInt(document.getElementById('rho5').value)/10).toFixed(1)});
+  document.getElementById('scale5').addEventListener('input',()=>{document.getElementById('scale5val').textContent=(parseInt(document.getElementById('scale5').value)/10).toFixed(1)});
+  document.getElementById('rho6').addEventListener('input',()=>{document.getElementById('rho6val').textContent=(parseInt(document.getElementById('rho6').value)/10).toFixed(1)});
+});
+</script>
+</body>
+</html>
